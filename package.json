@@ -1,0 +1,12 @@
+{
+  "name": "hotel-booking-app",
+  "version": "1.0.0",
+  "description": "Production ready Node.js Hotel Booking application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
