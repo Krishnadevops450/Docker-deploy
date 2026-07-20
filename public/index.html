@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyPulse Flight Tracker</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding-top: 50px; }
+    .card { background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 380px; border: 1px solid #334155; }
+    h2 { color: #38bdf8; text-align: center; margin-bottom: 20px; }
+    label { font-weight: 600; display: block; margin-top: 12px; color: #94a3b8; }
+    input, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 6px; border: 1px solid #475569; box-sizing: border-box; background: #0f172a; color: white; }
+    button { background: #0284c7; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+    button:hover { background: #0369a1; }
+    #result { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; background: #334155; }
+    .status-tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .ontime { background: #166534; color: #4ade80; }
+    .boarding { background: #854d0e; color: #fde047; }
+    .delayed { background: #991b1b; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>✈️ SkyPulse Flight Tracker</h2>
+    <form id="trackerForm">
+      <label>Enter Flight Number (Try: SP-101, SP-204, SP-509)</label>
+      <input type="text" id="flightId" placeholder="e.g. SP-101" required>
+      <button type="submit">Track Flight</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById('trackerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const flightId = document.getElementById('flightId').value;
+      const resultDiv = document.getElementById('result');
+
+      const response = await fetch(`/api/flight/${flightId}`);
+      const result = await response.json();
+
+      resultDiv.style.display = 'block';
+      if (!result.success) {
+        resultDiv.innerHTML = `<span style="color: #fca5a5;">${result.message}</span>`;
+        return;
+      }
+
+      const f = result.data;
+      let statusClass = 'ontime';
+      if (f.status === 'Boarding') statusClass = 'boarding';
+      if (f.status === 'Delayed') statusClass = 'delayed';
+
+      resultDiv.innerHTML = `
+        <p style="margin:0 0 8px 0; font-size:18px;"><strong>${f.flight}</strong> <span class="status-tag ${statusClass}">${f.status}</span></p>
+        <p style="margin:4px 0; color:#cbd5e1;"><strong>Route:</strong> ${f.origin} → ${f.destination}</p>
+        <p style="margin:4px 0; color:#cbd5e1;"><strong>Gate:</strong> ${f.gate} | <strong>Departs:</strong> ${f.departure}</p>
+      `;
+    });
+  </script>
+</body>
+</html>
