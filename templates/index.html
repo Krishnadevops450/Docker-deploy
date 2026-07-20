@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseMetrics - System Health</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding-top: 50px; }
+    .card { background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 380px; border: 1px solid #334155; }
+    h2 { color: #38bdf8; text-align: center; margin-bottom: 20px; }
+    .metric-box { background: #0f172a; border: 1px solid #334155; padding: 12px 18px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .label { color: #94a3b8; font-weight: 600; }
+    .value { font-weight: bold; color: #4ade80; font-size: 18px; }
+    button { width: 100%; padding: 12px; border-radius: 6px; border: none; background: #0284c7; color: white; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+    button:hover { background: #0369a1; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>⚡ PulseMetrics Python App</h2>
+    
+    <div class="metric-box">
+      <span class="label">Status:</span>
+      <span class="value" id="status">Loading...</span>
+    </div>
+    <div class="metric-box">
+      <span class="label">CPU Usage:</span>
+      <span class="value" id="cpu">0%</span>
+    </div>
+    <div class="metric-box">
+      <span class="label">Memory Usage:</span>
+      <span class="value" id="memory">0%</span>
+    </div>
+    <div class="metric-box">
+      <span class="label">Disk Usage:</span>
+      <span class="value" id="disk">0%</span>
+    </div>
+
+    <button onclick="fetchMetrics()">Refresh Metrics</button>
+  </div>
+
+  <script>
+    async function fetchMetrics() {
+      try {
+        const res = await fetch('/api/metrics');
+        const data = await res.json();
+        document.getElementById('status').innerText = data.status;
+        document.getElementById('cpu').innerText = data.cpu;
+        document.getElementById('memory').innerText = data.memory;
+        document.getElementById('disk').innerText = data.disk;
+      } catch (err) {
+        document.getElementById('status').innerText = 'Error';
+      }
+    }
+    fetchMetrics();
+  </script>
+</body>
+</html>
